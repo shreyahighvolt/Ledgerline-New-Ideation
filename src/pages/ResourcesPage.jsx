@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import Header from '../components/layout/LightHeader';
+import Header from '../components/layout/Header';
 import Logo from '../components/ui/Logo';
 import { pactifyCaseStudy } from '../data/pactifyCaseStudy';
 import { spectraCaseStudy } from '../data/spectraCaseStudy';
