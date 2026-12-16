@@ -25,7 +25,7 @@ export function WorldMap({
     () =>
       STATIC_MAP.getSVG({
         radius: 0.22,
-        color: '#10202955',
+        color: '#FFFFFF40',
         shape: 'circle',
         backgroundColor: 'transparent',
       }),
@@ -98,11 +98,11 @@ export function WorldMap({
 
   // foreignObject CSS px = SVG user units. Bump mobile type so it stays ~11–12px on screen.
   const labelClass = isMobile
-    ? 'rounded border border-black/10 bg-white px-2.5 py-1.5 text-[22px] font-bold leading-none text-[#102029] shadow-sm'
-    : 'rounded border border-black/10 bg-white px-2 py-1 text-xs font-bold text-[#102029] shadow-sm';
+    ? 'rounded border border-white/25 bg-black/95 px-2.5 py-1.5 text-[22px] font-bold leading-none text-white'
+    : 'rounded border border-white/20 bg-black/90 px-2 py-1 text-xs font-bold text-white backdrop-blur-md';
 
   return (
-    <div className="relative aspect-[1.5/1] min-h-[350px] w-full overflow-hidden rounded-lg bg-transparent font-sans will-change-transform md:aspect-[2/1]">
+    <div className="relative aspect-[1.5/1] min-h-[350px] w-full overflow-hidden rounded-lg bg-black/40 font-sans will-change-transform md:aspect-[2/1] md:bg-transparent">
       <img
         src={`data:image/svg+xml;utf8,${encodeURIComponent(isMobile ? svgMapMobile : svgMap)}`}
         className="pointer-events-none h-full w-full select-none object-contain opacity-60 transition-opacity duration-500"

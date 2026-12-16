@@ -15,7 +15,6 @@ import GradientCard from '../components/ui/GradientCard';
 import HowVisual from '../components/ui/HowVisuals';
 import { WorldMap } from '../components/ui/WorldMap';
 import IntegrationsSection from '../components/sections/IntegrationsSection';
-import HeroMacWindow from '../components/sections/HeroMacWindow';
 import { bookDemoPath, externalLinks, productNav } from '../data/navigation';
 import { pactifyCaseStudy } from '../data/pactifyCaseStudy';
 import { spectraCaseStudy } from '../data/spectraCaseStudy';
@@ -118,6 +117,8 @@ function PricingCard({ plan }) {
   );
 }
 
+const YOUTUBE_EMBED =
+  'https://www.youtube-nocookie.com/embed/SElwFjDrqLI?autoplay=1&rel=0&modestbranding=1';
 const INVOICE_DEMO_URL =
   'https://app.trupeer.ai/view/g747RfGIx/email-to-payment-invoice-automation';
 const DOCUMENT_APPROVAL_DEMO_URL =
@@ -448,6 +449,7 @@ const presenceOffices = [
 ];
 
 export default function QuantumLedgerLinkPage() {
+  const [videoPlaying, setVideoPlaying] = useState(false);
   const [searchParams] = useSearchParams();
   const [howTab, setHowTab] = useState(0);
   const productSlug = searchParams.get('product');
@@ -504,26 +506,43 @@ export default function QuantumLedgerLinkPage() {
       <Header />
 
       <main>
-        <section className="s hero" id="hero">
+        <section className="s dark hero" id="hero">
+          <div className="grid-bg" aria-hidden="true" />
+          <div className="glow" aria-hidden="true" />
           <div className="wrap">
             <div className="hero-copy">
+              <span className="hero-mark" aria-hidden="true" />
+              <p className="hero-tabs r">
+                <Link to="/interactive-tour?demo=invoice-to-pay">Invoice to pay</Link>
+                <span className="hero-tab-dot" aria-hidden="true">·</span>
+                <Link to="/interactive-tour?demo=invoice-to-cash">Invoice to cash</Link>
+                <span className="hero-tab-dot" aria-hidden="true">·</span>
+                <Link to="/interactive-tour?demo=employee-expense-claim">Team expenses mgt</Link>
+                <span className="hero-tab-dot" aria-hidden="true">·</span>
+                <Link to="/interactive-tour?demo=document-mgt">Document mgt</Link>
+              </p>
               <h1 className="h1 r">
                 Bookkeeping in 3 Clicks.
               </h1>
               <div className="hero-lines">
-                <p className="hero-support r">
-                  Supporting the people behind the numbers.
-                </p>
-                <p className="lead r">
-                  One intelligent system that runs finance work from capture to payment to audit.
+                <p className="hero-solution r">
+                  <span className="solution-cta-wrap">
+                    <a className="solution-cta" href="/opportunity-calculator/index.html">
+                      <span>Find your solution for the people behind the numbers.</span>
+                    </a>
+                  </span>
                 </p>
               </div>
               <div className="actions r in">
-                <Link className="btn btn-primary" to={`${bookDemoPath}?calendar=1`}>
+                <Link
+                  className="btn btn-primary"
+                  to={`${bookDemoPath}?calendar=1`}
+                  style={{ background: '#2FD4B5', color: '#04161C' }}
+                >
                   Book a demo
                 </Link>
                 <a
-                  className="hero-link"
+                  className="btn btn-ghost"
                   href={externalLinks.getStarted}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -533,7 +552,41 @@ export default function QuantumLedgerLinkPage() {
               </div>
             </div>
 
-            <HeroMacWindow />
+            <div className="hero-video" id="video">
+              <div className="video r" id="videoWrap">
+                {videoPlaying ? (
+                  <iframe
+                    src={YOUTUBE_EMBED}
+                    title="Quantum Ledgerline — the whole product in two minutes"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                ) : (
+                  <button
+                    className="video-btn"
+                    type="button"
+                    aria-label="Play the Quantum Ledgerline product video"
+                    onClick={() => setVideoPlaying(true)}
+                  >
+                    <img
+                      src="/qll/video-poster.jpg"
+                      alt="A finance team member working at a desk with Quantum Ledgerline open on a laptop."
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="play" aria-hidden="true">
+                      <svg viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="31.25" stroke="#fff" strokeWidth="1.5" />
+                        <path d="M26 22.5 43 32l-17 9.5V22.5Z" fill="#fff" />
+                      </svg>
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </section>
 

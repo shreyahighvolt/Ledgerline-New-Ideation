@@ -1,4 +1,4 @@
-import Header from '../components/layout/Header';
+import Header from '../components/layout/LightHeader';
 import Footer from '../components/layout/Footer';
 import SectionDivider from '../components/layout/SectionDivider';
 import HeroSection from '../components/sections/HeroSection';

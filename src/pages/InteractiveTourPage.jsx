@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import Header from '../components/layout/Header';
+import Header from '../components/layout/LightHeader';
 import Logo from '../components/ui/Logo';
 import SupademoEmbed from '../components/ui/SupademoEmbed';
 
