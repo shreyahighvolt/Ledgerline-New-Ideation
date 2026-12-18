@@ -13,6 +13,7 @@ export const navLinks = [
   { label: 'Team', id: 'team' },
   { label: 'Pricing', id: 'pricing' },
   { label: 'Resources', path: '/resources' },
+  { label: 'Partnership', href: '/partnership' },
 ];
 
 export const tourPath = '/interactive-tour';

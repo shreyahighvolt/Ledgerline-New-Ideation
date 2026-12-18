@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Bell, Check, Euro, Info, Landmark, RefreshCw, ShoppingBag, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { Bell, Check, Euro, Info, Landmark, RefreshCw, ShoppingBag, TrendingUp, Users } from 'lucide-react';
 
 const EASE = [0.16, 1, 0.3, 1];
 const SCENE_MS = 6400;
@@ -174,11 +174,19 @@ export function QuickBooksScene() {
   const [phase, setPhase] = useState('swiggy');
 
   useEffect(() => {
-    const syncing = window.setTimeout(() => setPhase('syncing'), 1500);
-    const synced = window.setTimeout(() => setPhase('synced'), 3400);
+    let cancelled = false;
+    const timers = [];
+    const cycle = () => {
+      if (cancelled) return;
+      setPhase('swiggy');
+      timers.push(window.setTimeout(() => { if (!cancelled) setPhase('syncing'); }, 1500));
+      timers.push(window.setTimeout(() => { if (!cancelled) setPhase('synced'); }, 3400));
+      timers.push(window.setTimeout(cycle, 5600));
+    };
+    cycle();
     return () => {
-      window.clearTimeout(syncing);
-      window.clearTimeout(synced);
+      cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
     };
   }, []);
 
@@ -244,23 +252,24 @@ export function ChatScene() {
   const [count, setCount] = useState(1);
 
   useEffect(() => {
-    if (count >= CHAT.length) return undefined;
-    const timer = window.setTimeout(() => setCount((current) => current + 1), 1100);
-    return () => window.clearTimeout(timer);
-  }, [count]);
+    const timer = window.setInterval(() => {
+      setCount((current) => (current >= CHAT.length ? 1 : current + 1));
+    }, 1200);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <div className="chat-screen">
     <div className="chat-panel">
-      <p className="chat-panel__title">Ledgerline</p>
+      <p className="chat-panel__title"><i /> Ledgerline</p>
       <div className="chat-panel__thread">
-        {CHAT.slice(0, count).map((message, index) => (
+        {CHAT.slice(0, count).map((message) => (
           <motion.p
             key={message.text}
             className={`chat-bubble chat-bubble--${message.from}`}
-            initial={{ opacity: 0, y: 18, scale: 0.94 }}
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.4, ease: EASE }}
+            transition={{ duration: 0.35, ease: EASE }}
           >
             {message.text}
           </motion.p>
@@ -268,7 +277,7 @@ export function ChatScene() {
         {count < CHAT.length ? (
           <motion.p
             className={`chat-bubble chat-bubble--${CHAT[count].from} chat-bubble--typing`}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
           >
             <i />
@@ -286,10 +295,10 @@ export function ShopifyScene() {
   const [count, setCount] = useState(1);
 
   useEffect(() => {
-    const timers = PAY_CARDS.slice(1).map((_, index) =>
-      window.setTimeout(() => setCount(index + 2), 900 * (index + 1)),
-    );
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    const timer = window.setInterval(() => {
+      setCount((current) => (current >= PAY_CARDS.length ? 1 : current + 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
@@ -320,28 +329,40 @@ export function ShopifyScene() {
   );
 }
 
-const INVOICE_FIELDS = [
-  { label: 'Invoice #', value: '1926' },
-  { label: 'Invoice Date', value: 'Dec 1, 2024' },
-  { label: 'Due Date', value: 'Dec 20, 2024', emphasis: true },
-  { label: 'Total', value: '$15,400.00' },
+const EXTRACT_FIELDS = [
+  { label: 'Invoice date', value: '2026-11-19', score: '91%' },
+  { label: 'Counterparty', value: 'Khushi' },
+  { label: 'Subtotal', value: 'A$8.73', score: '93%' },
+  { label: 'Tax 9.97%', value: 'A$0.87', score: '93%' },
+  { label: 'Total', value: 'A$9.60', score: '93%', emphasis: true },
 ];
 
 export function InvoiceScene() {
   const reduce = useReducedMotion();
   const [showDetails, setShowDetails] = useState(Boolean(reduce));
-  const [revealed, setRevealed] = useState(reduce ? INVOICE_FIELDS.length : 0);
+  const [revealed, setRevealed] = useState(reduce ? EXTRACT_FIELDS.length : 0);
 
   useEffect(() => {
     if (reduce) return undefined;
-    const timers = [
-      window.setTimeout(() => setShowDetails(true), 1700),
-      window.setTimeout(() => setRevealed(1), 1950),
-      window.setTimeout(() => setRevealed(2), 2250),
-      window.setTimeout(() => setRevealed(3), 2550),
-      window.setTimeout(() => setRevealed(4), 2850),
-    ];
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    let cancelled = false;
+    const timers = [];
+    const cycle = () => {
+      if (cancelled) return;
+      setShowDetails(false);
+      setRevealed(0);
+      timers.push(window.setTimeout(() => { if (!cancelled) setShowDetails(true); }, 1400));
+      EXTRACT_FIELDS.forEach((_, index) => {
+        timers.push(window.setTimeout(() => {
+          if (!cancelled) setRevealed(index + 1);
+        }, 1650 + index * 380));
+      });
+      timers.push(window.setTimeout(cycle, 5200));
+    };
+    cycle();
+    return () => {
+      cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
   }, [reduce]);
 
   return (
@@ -395,42 +416,134 @@ export function InvoiceScene() {
           </tbody>
         </table>
         {!reduce ? (
-          <motion.div className="inv-scan" initial={{ top: '6%' }} animate={{ top: '96%' }} transition={{ duration: 1.55, ease: 'linear' }} />
+          <motion.div
+            className="inv-scan"
+            initial={{ top: '6%' }}
+            animate={{ top: ['6%', '96%'] }}
+            transition={{ duration: 1.6, ease: 'linear', repeat: Infinity, repeatDelay: 0.35 }}
+          />
         ) : null}
       </article>
       {showDetails ? (
         <motion.aside
-          className="bill-card"
-          initial={reduce ? false : { opacity: 0, x: 28, y: 16 }}
+          className="xdet"
+          initial={reduce ? false : { opacity: 0, x: 16, y: 10 }}
           animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ duration: 0.45, ease: EASE }}
+          transition={{ duration: 0.4, ease: EASE }}
         >
-          <h3>Bill Details</h3>
-          <div className="bill-card__grid">
-            {INVOICE_FIELDS.map((field, index) => (
-              <motion.div
-                key={field.label}
-                className={`bill-field${field.emphasis ? ' is-emphasis' : ''}${index < revealed ? ' is-on' : ''}`}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: index < revealed ? 1 : 0.35, y: 0 }}
-                transition={{ duration: 0.35, ease: EASE }}
-              >
+          <p>Details</p>
+          {EXTRACT_FIELDS.map((field, index) => {
+            const on = index < revealed;
+            return (
+              <div className="xdet__row" key={field.label}>
                 <span>{field.label}</span>
-                <strong>
-                  <Sparkles aria-hidden="true" />
-                  {index < revealed ? field.value : ''}
-                </strong>
-              </motion.div>
-            ))}
-          </div>
-          <div className="bill-card__desc">
-            <span>Description</span>
-            <i />
-            <i />
-          </div>
+                <motion.b
+                  className={field.emphasis ? 'is-total' : ''}
+                  initial={false}
+                  animate={{ opacity: on ? 1 : 0.35 }}
+                >
+                  {on ? field.value : '—'}
+                </motion.b>
+                {on && field.score ? <em><i />{field.score}</em> : null}
+              </div>
+            );
+          })}
         </motion.aside>
       ) : null}
     </div>
+  );
+}
+
+const EMPLOYEE_PAGES = [
+  [
+    { name: 'Albert Flores', spend: '—', limit: '$25,000', kind: 'Virtual Card', tone: 'rose' },
+    { name: 'Kristin Watson', spend: '$280', limit: '$5,000', kind: 'Physical Card', tone: 'sand' },
+  ],
+  [
+    { name: 'Courtney Henry', spend: '$1,240', limit: '$8,000', kind: 'Virtual Card', tone: 'blue' },
+    { name: 'Jerome Bell', spend: '—', limit: '$3,500', kind: 'Physical Card', tone: 'stone' },
+  ],
+  [
+    { name: 'Cameron Williamson', spend: '$640', limit: '$6,000', kind: 'Virtual Card', tone: 'rose' },
+    { name: 'Brooklyn Simmons', spend: '$90', limit: '$2,000', kind: 'Physical Card', tone: 'sand' },
+  ],
+];
+
+function EmployeeAvatar({ tone }) {
+  const skin = tone === 'blue' ? '#d7e6f6' : tone === 'stone' ? '#e4d8c8' : tone === 'sand' ? '#f0d2b8' : '#f4c7cf';
+  const hair = tone === 'blue' ? '#3d342c' : tone === 'stone' ? '#6a5344' : '#4a372c';
+  return (
+    <svg className="emp-avatar" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="20" fill={skin} />
+      <circle cx="20" cy="17" r="6.2" fill={hair} />
+      <path d="M9 36.5c1.8-7.4 6.4-11 11-11s9.2 3.6 11 11" fill={hair} />
+    </svg>
+  );
+}
+
+function EmployeeRow({ person, delay }) {
+  const fields = [
+    <span key="spend" className="emp-money">{person.spend}</span>,
+    <span key="limit" className="emp-money">{person.limit}</span>,
+    <span key="kind" className="emp-pill">{person.kind}</span>,
+  ];
+  return (
+    <div className="emp-row">
+      <motion.span
+        className="emp-person"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay, duration: 0.35, ease: EASE }}
+      >
+        <EmployeeAvatar tone={person.tone} />
+        {person.name}
+      </motion.span>
+      {fields.map((field, index) => (
+        <motion.span
+          key={field.key}
+          initial={{ opacity: 0, y: 7 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: delay + 0.22 + index * 0.18, duration: 0.32, ease: EASE }}
+        >
+          {field}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+export function EmployeesScene() {
+  const reduce = useReducedMotion();
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    if (reduce) return undefined;
+    const timer = window.setInterval(() => {
+      setPage((current) => (current + 1) % EMPLOYEE_PAGES.length);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [reduce]);
+
+  const rows = EMPLOYEE_PAGES[page];
+
+  return (
+    <article className="emp-card" aria-label="Employees">
+      <h2>Employees</h2>
+      <div className="emp-card__head">
+        <span>Employee</span>
+        <span>Spend</span>
+        <span>Limit</span>
+        <span />
+      </div>
+      {rows.map((person, index) => (
+        <EmployeeRow key={`${page}-${person.name}`} person={person} delay={reduce ? 0 : 0.12 + index * 0.45} />
+      ))}
+      <div className="emp-pager" aria-hidden="true">
+        {Array.from({ length: 5 }, (_, index) => (
+          <i key={index} className={index === page ? 'is-on' : ''} />
+        ))}
+      </div>
+    </article>
   );
 }
 

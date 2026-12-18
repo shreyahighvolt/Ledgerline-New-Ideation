@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BarChart3, Check, ChevronRight, Clock, PiggyBank, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { BarChart3, Check, ChevronRight, Clock, PiggyBank, Play, ShieldCheck, Sparkles } from 'lucide-react';
 import Header from '../components/layout/Header';
 import Logo from '../components/ui/Logo';
 import HeroProductStage from '../components/sections/HeroProductStage';
 import { bookDemoPath, externalLinks, productNav, resourcesPath } from '../data/navigation';
+import { homeVideos } from '../data/videos';
 import '../fuse-home.css';
 
 const logos = [
@@ -39,25 +41,27 @@ const features = [
     id: 'invoice-to-pay',
     title: 'Invoice to Pay',
     body: 'Invoices arrive from email, WhatsApp, Viber, or Slack. Ledgerline reads each file, checks the rules, and drafts the entry before anyone re-keys it.',
-    visual: 'txns',
+    image: '/qll/industries/accounting.png',
+    imageAlt: 'Calculator and ledger sheets on a desk',
   },
   {
     id: 'team-expenses',
     title: 'Team Expenses',
     body: 'Advance requests and expense claims follow the approval matrix. Budgets are checked before money moves, not after the month closes.',
-    visual: 'rings',
+    visual: 'approval',
   },
   {
     id: 'invoice-to-cash',
     title: 'Invoice to Cash',
     body: 'Billing documents are matched to the customer, the receivable is raised, and the incoming payment is reconciled back to the open invoice.',
-    visual: 'invoice',
+    image: '/qll/industries/professional.png',
+    imageAlt: 'Two colleagues shaking hands across a meeting table',
   },
   {
     id: 'bank-to-books',
     title: 'Bank to Books',
     body: 'Bank transactions land in the books in minutes. Ledgerline suggests the ledger, the sub-ledger, and the description from your history.',
-    visual: 'orbit',
+    visual: 'fx',
   },
 ];
 
@@ -73,6 +77,8 @@ const details = [
       'Export any view when the auditor asks',
     ],
     visual: 'feed',
+    tone: 'slate',
+    screen: '/qll/app-home.png',
   },
   {
     id: 'controls',
@@ -86,6 +92,8 @@ const details = [
       'A different policy for each team or entity',
     ],
     visual: 'policy',
+    tone: 'blue',
+    screen: '/qll/app-approvals.png',
   },
   {
     kicker: 'AI automation',
@@ -98,14 +106,18 @@ const details = [
       'Draft entries ready for review, not silent posts',
     ],
     visual: 'activity',
+    tone: 'violet',
+    screen: '/qll/app-capture.png',
   },
 ];
 
+const DETAIL_AUTO_MS = 7000;
+
 const metrics = [
-  ['95', '%+', 'First-pass coding without a manual re-key'],
-  ['<30', 's', 'From an approved invoice to a journal entry'],
-  ['6', '', 'Control gates from receipt through payment'],
-  ['$0', '.00', 'Reconciliation delta across debits, credits, and payments'],
+  ['95%+', 'First-pass coding without a manual re-key'],
+  ['<30s', 'From an approved invoice to a journal entry'],
+  ['6', 'Control gates from receipt through payment'],
+  ['$0.00', 'Reconciliation delta across debits, credits, and payments'],
 ];
 
 const steps = [
@@ -165,6 +177,26 @@ const plans = [
     email: 'sales@highvolt.tech',
   },
 ];
+
+const securityPoints = [
+  { n: '1', title: 'End-to-end encryption', line: 'Encrypted in transit and at rest.' },
+  { n: '2', title: 'Role-based access control', line: 'Permissions for every role and team.' },
+  { n: '3', title: 'Expense Management', line: 'Anomalies flagged as they happen.' },
+];
+
+const securityList = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.22, delayChildren: 0.08 } },
+};
+
+const securityItem = {
+  hidden: { opacity: 0, x: 28 },
+  show: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+  },
+};
 
 function Donut({ pct, color, track = '#e8eef3', size = 46 }) {
   const r = 15.5;
@@ -566,9 +598,180 @@ function StepVisual({ n }) {
   );
 }
 
+function FlagUK({ mark }) {
+  const id = `fh-uk-${mark}`;
+  return (
+    <svg className="fh-flag" viewBox="0 0 60 30" aria-hidden="true">
+      <defs>
+        <clipPath id={id}>
+          <rect width="60" height="30" />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id})`}>
+        <rect width="60" height="30" fill="#012169" />
+        <path d="M0 0 L60 30 M60 0 L0 30" stroke="#fff" strokeWidth="6" />
+        <path d="M0 0 L60 30 M60 0 L0 30" stroke="#C8102E" strokeWidth="3.2" />
+        <path d="M30 0 V30 M0 15 H60" stroke="#fff" strokeWidth="10" />
+        <path d="M30 0 V30 M0 15 H60" stroke="#C8102E" strokeWidth="6" />
+      </g>
+    </svg>
+  );
+}
+
+function FlagEU() {
+  const stars = Array.from({ length: 12 }, (_, i) => {
+    const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    return <circle key={i} cx={30 + Math.cos(angle) * 11} cy={20 + Math.sin(angle) * 9} r="1.35" fill="#FC0" />;
+  });
+  return (
+    <svg className="fh-flag" viewBox="0 0 60 40" aria-hidden="true">
+      <rect width="60" height="40" fill="#003399" />
+      {stars}
+    </svg>
+  );
+}
+
+function FlagUS() {
+  return (
+    <svg className="fh-flag" viewBox="0 0 60 40" aria-hidden="true">
+      <rect width="60" height="40" fill="#bf0a30" />
+      {[1, 3, 5, 7, 9, 11].map((i) => (
+        <rect key={i} y={(i * 40) / 13} width="60" height={40 / 13} fill="#fff" />
+      ))}
+      <rect width="26" height={(7 * 40) / 13} fill="#002868" />
+      <circle cx="6" cy="4.2" r="0.9" fill="#fff" />
+      <circle cx="12" cy="4.2" r="0.9" fill="#fff" />
+      <circle cx="18" cy="4.2" r="0.9" fill="#fff" />
+      <circle cx="9" cy="8" r="0.9" fill="#fff" />
+      <circle cx="15" cy="8" r="0.9" fill="#fff" />
+      <circle cx="6" cy="11.8" r="0.9" fill="#fff" />
+      <circle cx="12" cy="11.8" r="0.9" fill="#fff" />
+      <circle cx="18" cy="11.8" r="0.9" fill="#fff" />
+      <circle cx="9" cy="15.6" r="0.9" fill="#fff" />
+      <circle cx="15" cy="15.6" r="0.9" fill="#fff" />
+    </svg>
+  );
+}
+
+function FlagIN() {
+  return (
+    <svg className="fh-flag" viewBox="0 0 60 40" aria-hidden="true">
+      <rect width="60" height="13.4" fill="#FF9933" />
+      <rect y="13.3" width="60" height="13.4" fill="#fff" />
+      <rect y="26.6" width="60" height="13.4" fill="#138808" />
+      <circle cx="30" cy="20" r="4.2" fill="none" stroke="#000080" strokeWidth="1.1" />
+      <circle cx="30" cy="20" r="0.8" fill="#000080" />
+    </svg>
+  );
+}
+
+const approvalRows = [
+  ['Apex Studio', 'Due: 12 Sep 2026', '$2,180'],
+  ['Harbor Co', 'Due: 9 Sep 2026', '$960', 'ok'],
+  ['Lumen Travel', 'Due: 18 Sep 2026', '$640', 'deny'],
+  ['Pixel Studio', 'Due: 21 Sep 2026', '$240'],
+];
+
+function ApprovalVisual() {
+  return (
+    <div className="fh-approve" aria-hidden="true">
+      {approvalRows.map(([name, due, amount, tone]) => (
+        <div className="fh-approve-row" key={name}>
+          {tone === 'deny' ? (
+            <span className="fh-act fh-act-deny">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M8.2 8.2l7.6 7.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <span>Deny</span>
+            </span>
+          ) : null}
+          <div>
+            <b>{name}</b>
+            <span>{due}</span>
+          </div>
+          <strong>{amount}</strong>
+          {tone === 'ok' ? (
+            <span className="fh-act fh-act-ok">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M8.4 12.2 11 14.7 15.8 9.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>Approve</span>
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg className="fh-chev" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3.5 6.2 8 10.4l4.5-4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CurrencyVisual() {
+  return (
+    <div className="fh-fx" aria-hidden="true">
+      <div className="fh-fx-stack">
+        <div className="fh-fx-flags">
+          <FlagUK mark="row" />
+          <FlagEU />
+          <FlagUS />
+          <FlagIN />
+          <b>+70</b>
+        </div>
+        <div className="fh-fx-row">
+          <div className="fh-fx-chip">
+            <FlagUK mark="gbp" />
+            <b>GBP</b>
+            <Chevron />
+          </div>
+          <span className="fh-fx-swap">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4.5 8.2h12.2M13.2 5.2l3.8 3-3.8 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M19.5 15.8H7.3M10.8 12.8l-3.8 3 3.8 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <div className="fh-fx-chip">
+            <FlagUS />
+            <b>USD</b>
+            <Chevron />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function FuseHomePage() {
   const [storyIndex, setStoryIndex] = useState(0);
+  const [openVideo, setOpenVideo] = useState(null);
   const story = stories[storyIndex];
+  const [detailPage, setDetailPage] = useState(0);
+
+  useEffect(() => {
+    const showDetail = () => {
+      const id = window.location.hash.replace('#', '');
+      const index = details.findIndex((detail) => detail.id === id);
+      if (index >= 0) setDetailPage(index);
+    };
+    showDetail();
+    window.addEventListener('hashchange', showDetail);
+    return () => window.removeEventListener('hashchange', showDetail);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = window.setInterval(() => {
+      setDetailPage((current) => (current + 1) % details.length);
+    }, DETAIL_AUTO_MS);
+    return () => window.clearInterval(id);
+  }, []);
 
   return (
     <div className="fuse-page">
@@ -614,73 +817,131 @@ export default function FuseHomePage() {
             <p className="fh-kicker fh-center">Everything your finance team needs</p>
             <h2 className="fh-h2 fh-center">One platform. Every financial workflow.</h2>
             <p className="fh-lead">One system for invoices, expenses, approvals, and the books. Built for teams who are tired of re-keying.</p>
-            <div className="fh-bento">
-              <div className="fh-split">
-                {features.slice(0, 2).map((feature) => (
-                  <Link className="fh-fcard" id={feature.id} key={feature.id} to={`${bookDemoPath}?calendar=1`}>
-                    <div>
-                      <h3>{feature.title}</h3>
-                      <p>{feature.body}</p>
-                      <span className="fh-more">
-                        Learn more <ArrowRight size={14} />
-                      </span>
-                    </div>
-                    <FeatureVisual name={feature.visual} />
+            <div className="fh-pcards">
+              {features.map((feature) => (
+                <article className="fh-pcard" id={feature.id} key={feature.id}>
+                  <div className="fh-pcard-media">
+                    {feature.image ? <img src={feature.image} alt={feature.imageAlt} /> : null}
+                    {feature.visual === 'approval' ? <ApprovalVisual /> : null}
+                    {feature.visual === 'fx' ? <CurrencyVisual /> : null}
+                  </div>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.body}</p>
+                  <Link className="fh-pcard-cta" to={`${bookDemoPath}?calendar=1`}>
+                    Learn more
                   </Link>
-                ))}
-              </div>
-              <div className="fh-split reverse">
-                {features.slice(2).map((feature) => (
-                  <Link className="fh-fcard" id={feature.id} key={feature.id} to={`${bookDemoPath}?calendar=1`}>
-                    <div>
-                      <h3>{feature.title}</h3>
-                      <p>{feature.body}</p>
-                      <span className="fh-more">
-                        Learn more <ArrowRight size={14} />
-                      </span>
-                    </div>
-                    <FeatureVisual name={feature.visual} />
-                  </Link>
-                ))}
-              </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
         <section className="fh-details">
           <div className="fh-wrap">
-            {details.map((detail) => (
-              <article className="fh-detail" id={detail.id} key={detail.title}>
-                <div>
-                  <p className="fh-kicker">{detail.kicker}</p>
-                  <h2 className="fh-h2">{detail.title}</h2>
-                  <p className="fh-lead">{detail.body}</p>
-                  <ul>
-                    {detail.points.map((point) => (
-                      <li key={point}>
-                        <Check size={16} />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <DetailVisual name={detail.visual} />
-              </article>
-            ))}
+            <div className="fh-detail-viewport">
+              <div className="fh-detail-track" style={{ transform: `translateX(-${detailPage * 100}%)` }}>
+                {details.map((detail) => (
+                  <article className="fh-mcard fh-detail" id={detail.id} key={detail.title}>
+                    <div>
+                      <p className="fh-kicker">{detail.kicker}</p>
+                      <h2 className="fh-h2">{detail.title}</h2>
+                      <p className="fh-lead">{detail.body}</p>
+                      <ul>
+                        {detail.points.map((point) => (
+                          <li key={point}>
+                            <Check size={16} />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className={`fh-detail-stage is-${detail.tone}`}>
+                      <div className="fh-detail-phone" aria-hidden="true">
+                        <div className="fh-detail-screen">
+                          <img src={detail.screen} alt="" />
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+            <div className="fh-detail-dots" role="tablist" aria-label="Product details">
+              {details.map((detail, index) => (
+                <button
+                  key={detail.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={index === detailPage}
+                  aria-label={detail.kicker}
+                  className={index === detailPage ? 'is-on' : ''}
+                  onClick={() => setDetailPage(index)}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
         <section className="fh-metrics" aria-label="Results">
           <div className="fh-wrap fh-metrics-grid">
-            {metrics.map(([value, unit, label]) => (
+            {metrics.map(([value, label]) => (
               <article key={label}>
-                <p>{label}</p>
-                <strong>
+                <span className="fh-metric-ghost" aria-hidden="true">
                   {value}
-                  {unit ? <span>{unit}</span> : null}
-                </strong>
+                </span>
+                <strong>{value}</strong>
+                <p>{label}</p>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section className="fh-videos" aria-label="Product videos">
+          <div className="fh-wrap">
+            <p className="fh-kicker">Product videos</p>
+            <h2 className="fh-h2">See the workflows in a few minutes</h2>
+            <div className="fh-video-row">
+              {homeVideos.map((video) => (
+                <button
+                  className={`fh-video-card${openVideo?.slug === video.slug ? ' is-on' : ''}`}
+                  key={video.slug}
+                  type="button"
+                  onClick={() => setOpenVideo(video)}
+                >
+                  <span className="fh-video-thumb">
+                    <img src={video.image} alt={video.alt} />
+                    <span className="fh-video-play" aria-hidden="true">
+                      <Play size={14} fill="currentColor" strokeWidth={0} />
+                    </span>
+                  </span>
+                  <h3>{video.title}</h3>
+                  <p>{video.info}</p>
+                </button>
+              ))}
+              <figure className="fh-video-quote">
+                <blockquote>
+                  “The quarterly review that used to take six to seven hours now takes about one hour. Consultancy fees for the work dropped by half.”
+                </blockquote>
+                <figcaption>
+                  <strong>Pactify</strong>
+                  <span>Accounting consultancy · Invoice to Pay</span>
+                </figcaption>
+              </figure>
+            </div>
+            <Link className="fh-videos-more" to="/videos">
+              Explore more videos
+            </Link>
+            {openVideo ? (
+              <div className="fh-video-stage">
+                <iframe
+                  key={openVideo.embed}
+                  src={openVideo.embed}
+                  title={openVideo.title}
+                  allow="clipboard-write; fullscreen; autoplay"
+                  allowFullScreen
+                />
+              </div>
+            ) : null}
           </div>
         </section>
 
@@ -697,42 +958,22 @@ export default function FuseHomePage() {
               </a>
             </div>
             <div className="fh-int-board" aria-label="Integration logos">
-              {[
-                null, logos[4], null, logos[11], null, logos[7], null,
-                null, null, logos[5], null, logos[0], logos[13], logos[8],
-                null, null, logos[2], 'core', logos[1], null, logos[3],
-                null, logos[10], null, null, logos[6], null, null,
-                null, logos[14], null, logos[12], null, logos[9], null,
-                null, null, null, logos[15], null, null, null,
-              ].map((logo, index) => {
-                if (logo === 'core') {
-                  return (
-                    <div className="fh-int-cell is-core" key={index}>
-                      <img src="/ledgerlink-logo.png" alt="Ledgerline" />
-                    </div>
-                  );
-                }
-                return (
-                  <div className="fh-int-cell" key={index}>
-                    {logo ? <img src={logo[1]} alt={logo[0]} /> : null}
-                  </div>
-                );
-              })}
+              {logos.map(([name, src]) => (
+                <div className="fh-int-cell" key={name}>
+                  <img src={src} alt={name} />
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="fh-band" id="security" style={{ paddingTop: 0 }}>
+        <section className="fh-band fh-sec-section" id="security">
           <div className="fh-wrap">
-            <div className="fh-sec-head">
-              <div>
+            <div className="fh-sec-card">
+              <div className="fh-sec-copy">
                 <p className="fh-kicker">Security &amp; Compliance</p>
                 <h2 className="fh-h2">Built to the standard your CFO demands</h2>
-                <p className="fh-lead">Enterprise grade security protecting every transaction, user, and data point across the platform.</p>
-              </div>
-              <div className="fh-sec-badges">
-                <span className="fh-sec-by">Secure by design</span>
-                <div>
+                <div className="fh-sec-badges" aria-label="Compliance certifications">
                   <span className="fh-cert">SOC2</span>
                   <span className="fh-cert">
                     <b>PCI</b>
@@ -748,40 +989,28 @@ export default function FuseHomePage() {
                     <small>★ ★ ★</small>
                   </span>
                 </div>
+                <Link className="fh-sec-doc" to={resourcesPath}>
+                  Read our full security documentation <ChevronRight size={14} />
+                </Link>
               </div>
+              <motion.div
+                className="fh-security"
+                variants={securityList}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, margin: '-12% 0px' }}
+              >
+                {securityPoints.map((point) => (
+                  <motion.article key={point.title} variants={securityItem}>
+                    <span className="fh-sec-num">{point.n}</span>
+                    <div>
+                      <h3>{point.title}</h3>
+                      <p>{point.line}</p>
+                    </div>
+                  </motion.article>
+                ))}
+              </motion.div>
             </div>
-            <div className="fh-security">
-              <article>
-                <h3>
-                  <span className="fh-sec-ico is-blue">
-                    <ShieldCheck size={14} />
-                  </span>
-                  End-to-end encryption
-                </h3>
-                <p>All data is securely encrypted both in transit and at rest using enterprise grade AES-256 standards for maximum platform protection.</p>
-              </article>
-              <article>
-                <h3>
-                  <span className="fh-sec-ico is-green">
-                    <UserCheck size={14} />
-                  </span>
-                  Role-based access control
-                </h3>
-                <p>Granular permission controls designed to manage secure access across every role, team, and department in your organization.</p>
-              </article>
-              <article>
-                <h3>
-                  <span className="fh-sec-ico is-purple">
-                    <BarChart3 size={14} />
-                  </span>
-                  Expense Management
-                </h3>
-                <p>Continuously monitors every transaction to identify anomalies, suspicious activity, and policy violations in real time.</p>
-              </article>
-            </div>
-            <Link className="fh-sec-doc" to={resourcesPath}>
-              Read our full security documentation <ChevronRight size={14} />
-            </Link>
           </div>
         </section>
 
@@ -930,6 +1159,7 @@ export default function FuseHomePage() {
                 <h4>Company</h4>
                 <Link to="/#industries">Customer stories</Link>
                 <Link to={resourcesPath}>Resources</Link>
+                <Link to="/videos">Videos</Link>
                 <Link to={`${bookDemoPath}?calendar=1`}>Book a demo</Link>
                 <a href="https://highvolt.tech" target="_blank" rel="noopener noreferrer">
                   High Volt

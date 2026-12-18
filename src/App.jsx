@@ -7,6 +7,7 @@ import ProductsPage from './pages/ProductsPage';
 import SpectraCaseStudyPage from './pages/SpectraCaseStudyPage';
 import PactifyCaseStudyPage from './pages/PactifyCaseStudyPage';
 import BookDemoPage from './pages/BookDemoPage';
+import VideosPage from './pages/VideosPage';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/" element={<FuseHomePage />} />
         <Route path="/interactive-tour" element={<InteractiveTourPage />} />
         <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/videos" element={<VideosPage />} />
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/book-demo" element={<BookDemoPage />} />
         <Route path="/industries/spectra" element={<SpectraCaseStudyPage />} />

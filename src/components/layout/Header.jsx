@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Logo from '../ui/Logo';
-import { navLinks, productNav, externalLinks, tourPath, partnershipPath, productsPath, bookDemoPath } from '../../data/navigation';
+import { navLinks, productNav, externalLinks, tourPath, partnershipPath, productsPath } from '../../data/navigation';
 import { scrollToSection } from '../../utils/scroll';
 
 export default function Header() {
@@ -96,7 +96,7 @@ export default function Header() {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 bg-white ${scrolled ? 'border-b border-black/10' : ''}`}>
-      <nav className="mx-auto flex h-16 w-full max-w-[1180px] items-center gap-6 px-5 sm:px-8">
+      <nav className="mx-auto flex h-16 w-full max-w-[1360px] items-center gap-4 px-5 sm:px-6">
         <button
           type="button"
           onClick={goHome}
@@ -107,7 +107,7 @@ export default function Header() {
           <span className="brand-wordmark max-sm:hidden">Quantum Ledger Line</span>
         </button>
 
-        <div className="hidden min-w-0 items-center gap-5 xl:flex 2xl:gap-7">
+        <div className="hidden min-w-0 items-center gap-4 xl:flex">
           {navLinks.map((link, i) =>
             link.menu === 'products' ? (
               <div key={`${link.label}-${i}`} className="relative" ref={productMenuRef}>
@@ -140,6 +140,16 @@ export default function Header() {
                   </div>
                 ) : null}
               </div>
+            ) : link.href ? (
+              <a
+                key={`${link.label}-${i}`}
+                href={link.href}
+                className={`whitespace-nowrap text-[15px] font-medium transition-colors hover:text-black ${
+                  location.pathname === link.href ? 'text-black' : 'text-[#1c1c1c]'
+                }`}
+              >
+                {link.label}
+              </a>
             ) : link.path ? (
               <Link
                 key={`${link.label}-${i}`}
@@ -163,19 +173,28 @@ export default function Header() {
           )}
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <a
             href={externalLinks.signin}
-            className="hidden rounded-full border border-[#e7e7e7] bg-white px-4 py-2 text-sm font-medium text-[#1c1c1c] sm:inline-flex"
+            className="hidden rounded-full border border-[#e7e7e7] bg-white px-3.5 py-2 text-sm font-medium text-[#1c1c1c] sm:inline-flex"
           >
             Sign in
           </a>
           <Link
-            to={`${bookDemoPath}?calendar=1`}
-            className="hidden rounded-full bg-black px-4 py-2 text-sm font-medium text-white sm:inline-flex"
+            to={tourPath}
+            className="tour-cta hidden rounded-full px-3.5 py-2 text-sm font-medium lg:inline-flex"
           >
-            Book a demo
+            Take a tour
           </Link>
+          <span className="partner-cta-wrap hidden lg:inline-flex">
+            <a
+              href={partnershipPath}
+              className={`partner-cta${onPartnership ? ' is-active' : ''}`}
+              aria-current={onPartnership ? 'page' : undefined}
+            >
+              <span>Join Partnership</span>
+            </a>
+          </span>
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
@@ -220,6 +239,15 @@ export default function Header() {
                 >
                   {link.label}
                 </Link>
+              ) : link.href ? (
+                <a
+                  key={`mobile-${link.label}-${i}`}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl px-4 py-4 text-left text-lg font-medium text-foreground hover-elevate"
+                >
+                  {link.label}
+                </a>
               ) : link.path ? (
                 <Link
                   key={`mobile-${link.label}-${i}`}
@@ -240,17 +268,10 @@ export default function Header() {
                 </button>
               )
             )}
-            <Link
-              to={`${bookDemoPath}?calendar=1`}
-              onClick={() => setMenuOpen(false)}
-              className="mt-3 rounded-full bg-black px-4 py-3.5 text-center text-base font-medium text-white"
-            >
-              Book a demo
-            </Link>
             <a
               href={externalLinks.signin}
               onClick={() => setMenuOpen(false)}
-              className="mt-2 rounded-full border border-[#e7e7e7] px-4 py-3.5 text-center text-base font-medium text-[#1c1c1c]"
+              className="mt-3 rounded-full border border-[#e7e7e7] px-4 py-3.5 text-center text-base font-medium text-[#1c1c1c]"
             >
               Sign in
             </a>
